@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>note_app</title>
+</head>
+<style>
+    .container{
+        width: 1000px;
+        /* height: 100vh; */
+        min-width: 600px;
+        border: 3px solid red;
+        margin: 50px auto;
+        padding: 10px;
+        /* justify-items: center; */
+        background-color: antiquewhite;
+    }
+    .header{
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: blueviolet;
+        font-size: 25px;
+        /* padding: 20px; */
+    }
+    #title{
+        width: 100%;
+        padding: 7px;
+        margin: 10px 0;
+        box-sizing: border-box;
+        font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+        font-size: x-large;
+        /* border: 2px solid black; */
+    }
+    #content{
+        width: 100%;
+        margin: 10px 0;
+        padding: 8px;
+        box-sizing: border-box;
+        font-family: Verdana, Geneva, Tahoma, sans-serif;
+        font-weight: bolder;
+        /* border: 1px solid blue; */
+    }
+    button{
+        cursor: pointer;
+        background-color: rgb(196, 201, 211);
+        margin-left: 20px;
+        border-radius: 5px;
+        padding: 5px 7px;
+        font-size:larger;
+    }
+    button:hover{
+        transition: 0.9s;
+        background-color: blue;
+        transform: scale(1.05);
+        font-size: bold;
+    }
+    .note{
+        border: 1px solid black;
+        padding: 12px;
+        margin: 10px 0;
+        border-radius: 6px;
+    }
+    .delete-btn{
+        float: right; 
+        background: none;
+        border: none;
+        color: red;
+        font-family: Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+        cursor: pointer;
+    }
+    .btn{
+        background-color: cadetblue;
+    }
+</style>
+<body>
+    <!-- <div class="note">
+        <h2>My Notes</h2>
+        <div><input type="text" id="title" placeholder="Title"></div>
+        <div> <textarea rows="3"  id="content" placeholder="Write your note..."></textarea></div>
+        <div><button  id="btn" onclick="saveNote()" >Save note</button></div>
+    </div> -->
+    <div class="container">
+        <div class="header">
+            <h2 style="margin-left: 20px;">My notes</h2> 
+            <span id="note-count" style="font-family: 14px; color: gray; margin: 20px"></span>   
+        </div>
+        <!-- <h2>My notes <span id="note-count" style="font-family: 14px; color: gray;"></span></h2> -->
+        <input type="text" id="title" placeholder="Title" />
+        <textarea id="content" rows="3" placeholder="Write your note..."></textarea>
+        <div style="display: flex; gap: 10px;">
+            <button onclick="saveNote()">Save Note</button>
+            <a href="/export"><button class="btn">Export to excel</button></a>
+
+        </div>
+        
+        <div id = "notes-list"></div>
+    </div>
+    <script>
+        async function loadNodes() {
+            const res = await fetch('/notes') //fetch use to open the file
+            const notes = await res.json() //load to json from notes file
+            
+            
+            document.getElementById('note-count').textContent =
+            '(' + notes.length + ' note' + (notes.length > 1 ? 's' : '') + ')'
+
+            const list = document.getElementById('notes-list')
+            list.innerHTML = notes.map( n => `
+                <div class = "note">
+                    <button class = "delete-btn" onclick= "deleteNote(${n.id})">delete </button> 
+                    <strong>${n.title}</strong>
+                    <p>${n.content}</p>   
+                </div>
+            ` ).join('')
+        }
+        async function saveNote() {
+            const title = document.getElementById('title').value
+            const content = document.getElementById('content').value
+            await fetch('/notes', {
+
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({title,content})
+            })
+        }
+        document.getElementById('title').value = ''
+        document.getElementById('content').value = ''
+        loadNodes()
+
+        async function deleteNote(id) {
+            await fetch('/notes/' + id, {method: 'DELETE'})
+            loadNodes()
+        }
+        loadNodes()
+    </script>
+</body>
+</html>
